@@ -1,0 +1,37 @@
+{
+  "gameTitle": "가짜 뉴스 수사대",
+  "subtitle": "책 속 원문에서 단서를 찾아라",
+  "school": "부산소프트웨어마이스터고등학교",
+  "team": "글가람실 도서부 특별 수사팀",
+  "points": {
+    "clue": 8,
+    "trap": 8,
+    "scene": 9
+  },
+  "googleFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLScWFgp_dioFhtsW4ZE7fX3XRTBMiEPQLvg-ArRQh2-gQYkQRw/viewform?usp=pp_url&entry.512041225=CODE&entry.760767881=SCORE",
+  "codeSalt": "fc0538c733a028f5",
+  "ranks": [
+    {
+      "min": 90,
+      "title": "수석 수사관",
+      "comment": "어떤 가짜 뉴스도 당신의 돋보기를 피할 수 없다!"
+    },
+    {
+      "min": 70,
+      "title": "베테랑 형사",
+      "comment": "근거를 따져 읽는 눈이 날카롭다."
+    },
+    {
+      "min": 50,
+      "title": "신참 수사관",
+      "comment": "감이 좋다. 근거를 조금만 더 꼼꼼히 보면 완벽!"
+    },
+    {
+      "min": 0,
+      "title": "수습 조사원",
+      "comment": "첫 수사는 누구나 어렵다. 책 속 단서를 읽고 다시 도전해 보자."
+    }
+  ],
+  "library": "글가람실",
+  "recordUrl": "https://script.google.com/macros/s/AKfycbyPxInWx_P6VB8u9jUsJuYUfqJXgFJWZJY3_HjRdhc4Ru_P1tZVPQB84sOQbhPKYOvV/exec"
+}

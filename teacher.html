@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>선생님 페이지 · 수사 완료 현황</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .t-wrap { max-width: 720px; margin: 0 auto; padding: 32px 16px 60px; display: grid; gap: 18px; }
+    .t-wrap h1, .t-wrap h2 { font-family: var(--f-title); font-weight: 800; margin: 0 0 10px; }
+    .t-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .t-row input { flex: 1; min-width: 180px; padding: 10px 12px; font-size: 18px; border: 2px solid var(--ink); border-radius: 4px; background: #fbf4dc; color: var(--ink); }
+    .t-status { margin-top: 8px; font-size: 15px; }
+    .t-wrap table td:nth-child(2) { font-family: Menlo, Consolas, monospace; letter-spacing: .05em; }
+  </style>
+</head>
+<body>
+  <main class="t-wrap">
+    <section class="sheet">
+      <h1>수사 완료 현황</h1>
+      <form id="login" class="t-row">
+        <input id="pw" type="password" placeholder="선생님 비밀번호" autocomplete="current-password">
+        <button class="btn primary" type="submit">보기</button>
+      </form>
+      <p id="status" class="t-status muted">5초마다 새로 고칩니다. 이 화면에는 학번·이름이 없어요. 구글 폼 응답의 완료 코드와 맞춰 보세요.</p>
+    </section>
+    <section class="sheet" id="list" hidden>
+      <h2 id="summary"></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>완료 시간</th><th>완료 코드</th><th>점수</th><th>확인</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sheet">
+      <h2>코드 하나 확인하기</h2>
+      <form id="one" class="t-row">
+        <input id="code" placeholder="092-K7QX" autocomplete="off" spellcheck="false">
+        <button class="btn primary" type="submit">확인</button>
+      </form>
+      <p id="result" class="t-status"></p>
+    </section>
+  </main>
+  <script src="js/code.js"></script>
+  <script>
+    (async () => {
+      const $ = (id) => document.getElementById(id);
+      const cfg = await fetch('data/config.json', { cache: 'no-store' }).then((r) => r.json());
+      let timer;
+
+      const status = (text, bad) => { $('status').textContent = text; $('status').className = 't-status ' + (bad ? 'bad' : 'muted'); };
+
+      function draw(rows) {
+        const seen = new Set();
+        const dup = new Set();
+        rows.forEach((r) => (seen.has(r.code) ? dup : seen).add(r.code));
+        $('rows').replaceChildren(...rows.map((r) => {
+          const tr = document.createElement('tr');
+          const check = !window.FactCode.verify(r.code, cfg.codeSalt).valid ? '⚠ 위조 의심' : dup.has(r.code) ? '⚠ 중복' : '✔';
+          [new Date(r.time).toLocaleString('ko-KR'), r.code, `${r.score}점`, check].forEach((v) => {
+            const td = document.createElement('td');
+            td.textContent = v;
+            tr.append(td);
+          });
+          return tr;
+        }));
+        const avg = rows.length ? Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length) : 0;
+        $('summary').textContent = `완료 ${rows.length}건 · 평균 ${avg}점`;
+        $('list').hidden = false;
+      }
+
+      // 비밀번호는 주소에 붙이지 않고 본문으로 보내며, 저장하지 않습니다.
+      async function refresh(password) {
+        try {
+          const res = await fetch(cfg.recordUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'list', password }) });
+          const data = await res.json();
+          if (data.error) { status(data.error, true); $('list').hidden = true; return; }
+          draw(data.rows);
+          status(`마지막 갱신 ${new Date().toLocaleTimeString('ko-KR')} · 5초마다 새로 고침`);
+        } catch (err) {
+          status('기록을 불러오지 못했어요. 인터넷과 recordUrl을 확인해 주세요.', true);
+        }
+        timer = setTimeout(() => refresh(password), 5000);
+      }
+
+      $('login').addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearTimeout(timer);
+        if (!cfg.recordUrl) return status('아직 기록 주소(recordUrl)가 설정되지 않았어요. README의 “선생님 페이지 연결”을 따라 해 주세요.', true);
+        status('불러오는 중…');
+        refresh($('pw').value);
+      });
+
+      $('one').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const r = window.FactCode.verify($('code').value, cfg.codeSalt);
+        $('result').className = 't-status ' + (r.valid ? 'good' : 'bad');
+        $('result').textContent = r.valid ? `✔ 유효한 코드 · ${r.score}점` : `✖ ${r.reason}`;
+      });
+    })();
+  </script>
+</body>
+</html>

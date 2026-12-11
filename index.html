@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>가짜 뉴스 수사대</title>
+  <meta name="description" content="책 속 단서로 가짜 뉴스를 추적하는 추리 게임. 도서부 특별 수사팀과 함께 정보 속 거짓과 왜곡을 찾아보세요.">
+  <meta name="theme-color" content="#2b2016">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 재사용하는 그림(돋보기). 탐정·용의자 그림은 js/art.js -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="lens" viewBox="0 0 64 64">
+        <circle cx="26" cy="26" r="18" fill="none" stroke="currentColor" stroke-width="5"/>
+        <path d="M14 20 Q18 12 27 10" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+        <path d="M40 40 L58 58" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="app" aria-live="polite"></div>
+  <div id="toast" class="toast" role="status" aria-live="assertive"></div>
+
+  <noscript>
+    <p style="color:#e9dcb8;padding:2rem">이 게임은 자바스크립트가 필요합니다. 브라우저에서 자바스크립트를 켜 주세요.</p>
+  </noscript>
+
+  <script src="js/validate.js"></script>
+  <script src="js/code.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
